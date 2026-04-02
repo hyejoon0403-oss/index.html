@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Food Preference Quiz</title>
+    <style>
+        body { font-family: Arial, sans-serif; }
+        .question { margin: 20px 0; }
+        .options { display: flex; flex-direction: column; }
+        .option { padding: 10px; margin: 5px 0; border: 1px solid #ccc; cursor: pointer; }
+        .selected { background-color: lightblue; animation: bounce 0.5s; }
+        @keyframes bounce { 0% { transform: translateY(0); } 50% { transform: translateY(-10px); } 100% { transform: translateY(0); } }
+        .results { display: none; margin-top: 20px; }
+        .confetti { position: absolute; width: 100%; height: 100%; pointer-events: none; }
+    </style>
+</head>
+<body>
+    <h1>Food Preference Quiz</h1>
+    <div id="quiz"></div>
+    <div id="results" class="results"></div>
+    <div class="confetti" id="confetti"></div>
+    <script>
+        const questions = [
+            { question: "What type of cuisine do you prefer?", options: ["Italian", "Chinese", "Mexican", "Indian", "Mediterranean"] },
+            { question: "How spicy do you like your food?", options: ["Not Spicy", "Mild", "Medium", "Spicy", "Very Spicy"] },
+            { question: "What type of protein do you prefer?", options: ["Chicken", "Beef", "Vegetarian", "Fish", "Vegan"] },
+            { question: "What is your favorite meal of the day?", options: ["Breakfast", "Lunch", "Dinner", "Snack", "Dessert"] },
+            { question: "How often do you eat out?", options: ["Rarely", "Sometimes", "Often", "Very Often", "Always"] }
+        ];
+        let currentQuestion = 0;
+        const answers = [];
+
+        function showQuestion() {
+            const quizContainer = document.getElementById('quiz');
+            if (currentQuestion < questions.length) {
+                const questionData = questions[currentQuestion];
+                quizContainer.innerHTML = `<div class='question'>${questionData.question}</div>`;
+                questionData.options.forEach(option => {
+                    const optionDiv = document.createElement('div');
+                    optionDiv.className = 'option';
+                    optionDiv.innerText = option;
+                    optionDiv.onclick = () => selectOption(optionDiv);
+                    quizContainer.appendChild(optionDiv);
+                });
+            } else {
+                showResults();
+            }
+        }
+
+        function selectOption(selectedDiv) {
+            const options = document.querySelectorAll('.option');
+            options.forEach(option => option.classList.remove('selected'));
+            selectedDiv.classList.add('selected');
+            answers.push(selectedDiv.innerText);
+            currentQuestion++;
+            setTimeout(showQuestion, 300);
+        }
+
+        function showResults() {
+            const resultsContainer = document.getElementById('results');
+            resultsContainer.style.display = 'block';
+            resultsContainer.innerHTML = `<h2>Your Results:</h2><p>(${answers.join(', ')})</p>`;
+            launchConfetti();
+            resultsContainer.innerHTML += '<p>Dietary recommendation based on your preferences will be provided here.</p>';
+        }
+
+        function launchConfetti() {
+            const colors = ['#FF0B00', '#FF8C00', '#FFED00', '#00FF00', '#007FFF', '#5400B3'];
+            for (let i = 0; i < 100; i++) {
+                const confetti = document.createElement('div');
+                confetti.style.position = 'absolute';
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.width = '10px';
+                confetti.style.height = '10px';
+                confetti.style.left = Math.random() * 100 + 'vw';
+                confetti.style.top = Math.random() * 100 + 'vh';
+                confetti.style.opacity = '1';
+                document.getElementById('confetti').appendChild(confetti);
+                setTimeout(() => { confetti.style.opacity = '0'; }, 1000);
+            }
+        }
+
+        showQuestion();
+    </script>
+</body>
+</html>
